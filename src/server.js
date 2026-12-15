@@ -2835,6 +2835,10 @@ async function createCheckoutProductForItem(item) {
   const backing = options.backing || "";
   const border = options.border || "";
   const colors = options.colors || "";
+  // Usage is an optional, cosmetic "what it's for" category (e.g. "Military
+  // Vest Patches") picked before the patch type/material — not every store
+  // sends it, so it's never required downstream.
+  const usage = options.usage || "";
   // Shopify rejects attribute values over 255 chars, and one over-long note
   // would fail the whole draft order rather than just dropping the note.
   const designNotes = String(options.designNotes || options.notes || "")
@@ -2994,6 +2998,7 @@ async function createCheckoutProductForItem(item) {
       { key: "_quote_token", value: quoteToken },
       { key: "Patch Type", value: patchType },
       { key: "Size", value: size },
+      ...(usage ? [{ key: "Usage", value: usage }] : []),
       ...(shape ? [{ key: "Shape", value: shape }] : []),
       ...(backing ? [{ key: "Backing", value: backing }] : []),
       ...(border ? [{ key: "Border", value: border }] : []),
@@ -3117,6 +3122,7 @@ app.post("/api/shopify/checkout", async (req, res) => {
       }
       const erpPayload = {
         patchType: rawItems[0]?.options?.patchType || rawItems[0]?.productName || "Custom Patch",
+        usage: rawItems[0]?.options?.usage || "",
         shape: rawItems[0]?.options?.shape || "",
         backing: rawItems[0]?.options?.backing || "",
         border: rawItems[0]?.options?.border || "",
@@ -3243,6 +3249,7 @@ app.post("/api/shopify/checkout/shoppay", async (req, res) => {
       const artworkUrls = rawItems.map((i) => i.imageUrl).filter(Boolean);
       const erpPayload = {
         patchType: rawItems[0]?.options?.patchType || rawItems[0]?.productName || "Custom Patch",
+        usage: rawItems[0]?.options?.usage || "",
         shape: rawItems[0]?.options?.shape || "",
         backing: rawItems[0]?.options?.backing || "",
         border: rawItems[0]?.options?.border || "",
@@ -3419,6 +3426,7 @@ app.post("/api/shopify/draft-orders/from-form", async (req, res) => {
     email,
     phoneNumber,
     patchType,
+    usage,
     shape,
     backing,
     border,
@@ -3458,6 +3466,7 @@ app.post("/api/shopify/draft-orders/from-form", async (req, res) => {
   }
 
   const customAttributes = [
+    usage && { key: "Usage", value: String(usage) },
     shape && { key: "Shape", value: String(shape) },
     backing && { key: "Backing", value: String(backing) },
     border && { key: "Border", value: String(border) },
@@ -3559,6 +3568,7 @@ app.post("/api/shopify/draft-orders/from-form", async (req, res) => {
       phoneNumber,
       queryFrom,
       patchType,
+      usage,
       shape,
       backing,
       border,
