@@ -3452,6 +3452,7 @@ app.post("/api/shopify/draft-orders/from-form", async (req, res) => {
     fbc,
     fbclid,
     metaEventId,
+    sessionAttributesEncoded,
   } = req.body || {};
 
   const required = { email, patchType, quantity, unitPrice, subTotal };
@@ -3589,10 +3590,12 @@ app.post("/api/shopify/draft-orders/from-form", async (req, res) => {
       lastCampaign,
       lastMedium,
       lastSource,
+      sessionAttributesEncoded,
       shopifyOrderId: draftOrder?.id,
       invoiceUrl: draftOrder?.invoiceUrl,
       storeType: "shopify",
       customerIp: getClientIp(req),
+      userAgent: req.headers["user-agent"] || null,
     };
     // Forward to both stores
     await Promise.all([
